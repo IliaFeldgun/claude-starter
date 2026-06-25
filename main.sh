@@ -96,6 +96,15 @@ if [[ -n "$nvim_config" && -d "$nvim_config" ]]; then
   compose+=(-f "$COMPOSE_DIR/nvim/docker-compose.nvim.yaml")
 fi
 
+# Mount the user's ~/.demos directory at /DEMOS when it exists, so demo material
+# is shared in and out of the container. Override the source with CLAUDE_DEMOS,
+# or set it empty to disable.
+demos="${CLAUDE_DEMOS-$HOME/.demos}"
+if [[ -n "$demos" && -d "$demos" ]]; then
+  export CLAUDE_DEMOS="$demos"
+  compose+=(-f "$COMPOSE_DIR/docker-compose.demos.yaml")
+fi
+
 # Optionally bind-mount a host directory at /SCREENSHOTS so screenshots can be
 # shared in and out of the container. Resolve to an absolute path (compose reads
 # relative bind sources from the compose-file dir) and create it on the host so
