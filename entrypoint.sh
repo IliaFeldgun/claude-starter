@@ -26,24 +26,28 @@ fi
 
 # Wire the statusbar renderer + hooks into settings.json, preserving anything
 # else. Declarative: prune every hook/statusLine we own (command under
-# /opt/claude/bin/statusbar*), then re-add the current set. So this is idempotent
-# and self-healing — renaming or dropping one of our scripts can't leave a dead
-# hook behind, and foreign hooks are never touched. jq failure must not block startup.
+# /opt/claude/bin/, or any notify.sh), then re-add the current set. So this is
+# idempotent and self-healing — renaming or dropping one of our scripts can't
+# leave a dead hook behind, and foreign hooks are never touched. jq failure must
+# not block startup.
 SETTINGS="$HOME/.claude/settings.json"
 [ -f "$SETTINGS" ] || echo '{}' > "$SETTINGS"
 TMP="$SETTINGS.tmp"
 jq '
-  def mine: (. // "") | startswith("/opt/claude/bin/");
+  def mine: (. // "") | (startswith("/opt/claude/bin/") or endswith("notify.sh"));
   def prune: map(.hooks |= map(select(.command | mine | not))) | map(select(.hooks | length > 0));
   .hooks.PreToolUse      |= (. // [] | prune)
   | .hooks.PostToolUse   |= (. // [] | prune)
   | .hooks.Stop          |= (. // [] | prune)
+  | .hooks.Notification  |= (. // [] | prune)
   | .hooks.UserPromptSubmit |= (. // [] | prune)
   | .hooks.PreToolUse += [
       {matcher: "Skill",    hooks: [{type: "command", command: "/opt/claude/bin/statusbar-skill.sh"}]},
       {matcher: "mcp__.*", hooks: [{type: "command", command: "/opt/claude/bin/statusbar-mcp.sh"}]}
     ]
   | .hooks.PostToolUse += [{hooks: [{type: "command", command: "/opt/claude/bin/statusbar-pr.sh"}]}]
+  | .hooks.Stop         += [{hooks: [{type: "command", command: "/opt/claude/bin/notify.sh"}]}]
+  | .hooks.Notification += [{hooks: [{type: "command", command: "/opt/claude/bin/notify.sh"}]}]
   | .hooks.UserPromptSubmit += [
       {hooks: [{type: "command", command: "/opt/claude/bin/statusbar-clear.sh"}]},
       {hooks: [{type: "command", command: "/opt/claude/bin/statusbar-pr.sh"}]}

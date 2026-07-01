@@ -110,10 +110,11 @@ ENV PATH="/usr/local/go/bin:${PATH}"
 RUN mkdir -p /opt/claude/skills /opt/claude/bin /home/ubuntu/.claude \
   && chown -R ubuntu:ubuntu /opt/claude /home/ubuntu/.claude
 
-# Statusbar renderer + record/clear hooks; wired into ~/.claude/settings.json by
-# entrypoint.sh. All share the statusbar- prefix so the merge can prune/re-add them.
+# Statusbar renderer + record/clear hooks + desktop-notification hook; wired into
+# ~/.claude/settings.json by entrypoint.sh. All live under /opt/claude/bin/ so the
+# merge can prune/re-add them.
 COPY statusbar/ /opt/claude/bin/
-RUN chmod +x /opt/claude/bin/statusbar.sh /opt/claude/bin/statusbar-skill.sh /opt/claude/bin/statusbar-mcp.sh /opt/claude/bin/statusbar-clear.sh /opt/claude/bin/statusbar-pr.sh
+RUN chmod +x /opt/claude/bin/statusbar.sh /opt/claude/bin/statusbar-skill.sh /opt/claude/bin/statusbar-mcp.sh /opt/claude/bin/statusbar-clear.sh /opt/claude/bin/statusbar-pr.sh /opt/claude/bin/notify.sh
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
