@@ -30,6 +30,15 @@ RUN npm install -g @anthropic-ai/claude-code
 # Install Helm
 RUN curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
 
+# Install helmfile (official release, multi-arch)
+RUN ARCH=$(dpkg --print-architecture) \
+  && HELMFILE_VERSION=$(curl -fsSL https://api.github.com/repos/helmfile/helmfile/releases/latest | jq -r .tag_name | sed 's/^v//') \
+  && curl -fsSL "https://github.com/helmfile/helmfile/releases/download/v${HELMFILE_VERSION}/helmfile_${HELMFILE_VERSION}_linux_${ARCH}.tar.gz" -o /tmp/helmfile.tar.gz \
+  && tar -xzf /tmp/helmfile.tar.gz -C /tmp helmfile \
+  && mv /tmp/helmfile /usr/local/bin/helmfile \
+  && chmod 755 /usr/local/bin/helmfile \
+  && rm /tmp/helmfile.tar.gz
+
 # Install actionlint (GitHub Actions workflow linter)
 RUN curl -fsSL -o /tmp/dl-actionlint.sh https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash \
   && bash /tmp/dl-actionlint.sh latest /usr/local/bin \
@@ -38,10 +47,10 @@ RUN curl -fsSL -o /tmp/dl-actionlint.sh https://raw.githubusercontent.com/rhysd/
 # Install Neovim (official release, multi-arch)
 RUN ARCH=$(dpkg --print-architecture) \
   && case "$ARCH" in \
-       amd64) NVIM_ARCH=x86_64 ;; \
-       arm64) NVIM_ARCH=arm64 ;; \
-       *) echo "Unsupported arch: $ARCH" >&2; exit 1 ;; \
-     esac \
+  amd64) NVIM_ARCH=x86_64 ;; \
+  arm64) NVIM_ARCH=arm64 ;; \
+  *) echo "Unsupported arch: $ARCH" >&2; exit 1 ;; \
+  esac \
   && curl -fsSL "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-${NVIM_ARCH}.tar.gz" -o /tmp/nvim.tar.gz \
   && tar -xzf /tmp/nvim.tar.gz -C /opt \
   && mv "/opt/nvim-linux-${NVIM_ARCH}" /opt/nvim \
@@ -53,8 +62,8 @@ COPY nvim/nvim-mason-uv-shim.sh /opt/nvim-shim/nvim-mason-uv-shim.sh
 RUN mkdir -p /opt/nvim-shim/bin \
   && chmod +x /opt/nvim-shim/nvim-mason-uv-shim.sh \
   && for p in python3 python python3.12; do \
-       ln -s /opt/nvim-shim/nvim-mason-uv-shim.sh "/opt/nvim-shim/bin/$p"; \
-     done \
+  ln -s /opt/nvim-shim/nvim-mason-uv-shim.sh "/opt/nvim-shim/bin/$p"; \
+  done \
   && printf '#!/usr/bin/env bash\nexport PATH="/opt/nvim-shim/bin:$PATH"\nexec /opt/nvim/bin/nvim --cmd "luafile /opt/nvim-global/clipboard.lua" "$@"\n' > /usr/local/bin/nvim \
   && chmod +x /usr/local/bin/nvim
 
