@@ -28,7 +28,7 @@ Wrapper flags (consumed here, never reach the container):
   --screenshots PATH  Mount host PATH at /SCREENSHOTS in the container (optional;
                       created on the host if missing).
   --also-mount PATH   Also mount host PATH at /WORKSPACE/<basename> in the
-                      container (in addition to the project dir).
+                      container (in addition to the project dir). Repeatable.
   --nvim, --nvim-dev  Open Neovim on the project instead of Claude Code.
   --nvim-home         Open Neovim in the container home dir.
   --bash, --bash-dev  Open a bash shell in the container, in the project dir.
@@ -52,7 +52,7 @@ slot=ro
 register_spec=""
 rotate=0
 screenshots=""
-also_mount=""
+also_mounts=()
 cmd=()
 args=()
 while [[ $# -gt 0 ]]; do
@@ -66,8 +66,8 @@ while [[ $# -gt 0 ]]; do
     --gh-token-rotate) rotate=1 ;;
     --screenshots) shift; [[ $# -gt 0 ]] || die "--screenshots needs a path"; screenshots="$1" ;;
     --screenshots=*) screenshots="${1#*=}" ;;
-    --also-mount) shift; [[ $# -gt 0 ]] || die "--also-mount needs a path"; also_mount="$1" ;;
-    --also-mount=*) also_mount="${1#*=}" ;;
+    --also-mount) shift; [[ $# -gt 0 ]] || die "--also-mount needs a path"; also_mounts+=("$1") ;;
+    --also-mount=*) also_mounts+=("${1#*=}") ;;
     --pr) slot=pr ;;
     --issue) slot=issue ;;
     --deploy) slot=deploy ;;
@@ -116,16 +116,22 @@ if [[ -n "$screenshots" ]]; then
   compose+=(-f "$COMPOSE_DIR/docker-compose.screenshots.yaml")
 fi
 
-# Optionally bind-mount an extra host directory alongside the project, at
-# /WORKSPACE/<basename> (matching how the project itself is mounted). Resolve to
-# an absolute path so the basename and the compose bind source are unambiguous.
-if [[ -n "$also_mount" ]]; then
-  case "$also_mount" in /*) ;; *) also_mount="$PWD/$also_mount" ;; esac
-  [[ -d "$also_mount" ]] || die "--also-mount: no such directory '$also_mount'"
-  export CLAUDE_ALSO_MOUNT_SRC="$also_mount"
-  export CLAUDE_ALSO_MOUNT_DST="/WORKSPACE/$(basename "$also_mount")"
-  compose+=(-f "$COMPOSE_DIR/docker-compose.also-mount.yaml")
-fi
+# Optionally bind-mount extra host directories alongside the project, each at
+# /WORKSPACE/<basename> (matching how the project itself is mounted). Passed as
+# `run -v` flags rather than a compose file so the count is unbounded. Resolve to
+# absolute paths so the basename and the bind source are unambiguous.
+run_mounts=()
+mount_dsts=("$CLAUDE_MOUNT")
+for src in ${also_mounts[@]+"${also_mounts[@]}"}; do
+  case "$src" in /*) ;; *) src="$PWD/$src" ;; esac
+  [[ -d "$src" ]] || die "--also-mount: no such directory '$src'"
+  dst="/WORKSPACE/$(basename "$src")"
+  for d in "${mount_dsts[@]}"; do
+    [[ "$d" != "$dst" ]] || die "--also-mount: '$src' would collide at $dst"
+  done
+  mount_dsts+=("$dst")
+  run_mounts+=(-v "$src:$dst")
+done
 
 if [[ $update -eq 1 ]]; then
   "${compose[@]}" build --pull --no-cache claude
@@ -182,4 +188,4 @@ fi
 
 # Hand the chosen slot to entrypoint.sh, which resolves it to $GH_TOKEN inside
 # the container. 'ro' is the default; missing 'pr'/'issue' tokens warn there.
-exec "${compose[@]}" run --build --rm -e CLAUDE_GH_SLOT="$slot" "${cmd[@]:-claude}" ${args[@]:-}
+exec "${compose[@]}" run --build --rm -e CLAUDE_GH_SLOT="$slot" ${run_mounts[@]+"${run_mounts[@]}"} "${cmd[@]:-claude}" ${args[@]:-}
