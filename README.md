@@ -1,6 +1,6 @@
 # claude-starter
 
-A reproducible Ubuntu container that packages [Claude Code](https://github.com/anthropics/claude-code) with a curated set of skills, language toolchains (Node, Python/uv, Rust, Helm, kubectl, gh, Neovim/LazyVim), a custom statusbar, and the Datadog MCP CLI.
+A reproducible Ubuntu container that packages [Claude Code](https://github.com/anthropics/claude-code) with a curated set of skills, language toolchains (Node, Python/uv, Rust, Helm, kubectl, gh, Neovim/LazyVim), a custom statusbar, the Cursor Agent CLI, and the Datadog MCP CLI.
 
 You launch it with a `claude` shim on your `PATH`. The shim runs `docker compose run --rm claude` against this repo, mounting whatever directory you're in at a `/WORKSPACE`-prefixed, same-named path inside the container (e.g. `~/code/myproj` → `/WORKSPACE/myproj`), which becomes the container's working dir.
 
@@ -14,7 +14,7 @@ cd claude-starter
 
 Use `--recurse-submodules` so the baked-in plugins (see below) come down with the clone. Already cloned without it? Run `git submodule update --init --recursive`.
 
-Clone it anywhere — `install.sh` resolves the repo location and bakes it into the generated `~/.local/bin/claude` stub, which execs `main.sh` with `--compose-dir <repo>`. Make sure `~/.local/bin` is on your `PATH`. The first `claude` invocation builds the image.
+Clone it anywhere — `install.sh` resolves the repo location and bakes it into the generated `~/.local/bin/claude` and `~/.local/bin/cursor` stubs, which exec `main.sh` with `--compose-dir <repo>`. Make sure `~/.local/bin` is on your `PATH`. The first `claude` invocation builds the image.
 
 ## Usage
 
@@ -26,6 +26,19 @@ claude                       # start Claude Code against this dir
 ```
 
 Any extra args pass through to `claude` inside the container.
+
+### Cursor Agent
+
+`install.sh` also generates a `cursor` stub. It's the same wrapper, image, entrypoint, mounts, and home volume — only the command inside the container differs (`cursor-agent` instead of `claude`), so every flag below works identically:
+
+```bash
+cursor                       # interactive Cursor Agent against this dir
+cursor -p "Review the code in src/app.ts for bugs or style issues" --model "gpt-5"
+```
+
+Auth is container-local like everything else: run `cursor` once and log in (or export `CURSOR_API_KEY`); the credentials persist in the `claude-data` volume.
+
+`--help` is always the wrapper's own help. For the agent's help, use `claude --claude-help` or `cursor --cursor-help`.
 
 ### Flags
 

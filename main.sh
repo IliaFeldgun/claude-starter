@@ -8,13 +8,28 @@ export CLAUDE_MOUNT="/WORKSPACE/$(basename "$PWD")"
 # The container's home dir (the claude-data volume mount point).
 CONTAINER_HOME=/home/ubuntu
 
-die() { echo "claude: $*" >&2; exit 1; }
+# Which agent CLI this invocation drives. The installed `cursor` stub passes
+# --as-cursor; everything else (mounts, tokens, entrypoint, image) is shared.
+agent=claude
+case "${CLAUDE_STARTER_AGENT:-}" in cursor) agent=cursor ;; esac
+
+die() { echo "$agent: $*" >&2; exit 1; }
 
 usage() {
-  cat >&2 <<'EOF'
+  if [[ $agent == cursor ]]; then
+    cat >&2 <<'EOF'
+cursor — run Cursor Agent in the claude-starter container (wrapper around docker compose).
+
+Usage: cursor [wrapper flags] [args passed to cursor-agent]
+EOF
+  else
+    cat >&2 <<'EOF'
 claude — run Claude Code in its container (wrapper around docker compose).
 
 Usage: claude [wrapper flags] [args passed to Claude Code]
+EOF
+  fi
+  cat >&2 <<'EOF'
 
 Wrapper flags (consumed here, never reach the container):
   -h, --help          Show this help and exit (does not start the container).
@@ -29,17 +44,29 @@ Wrapper flags (consumed here, never reach the container):
                       created on the host if missing).
   --also-mount PATH   Also mount host PATH at /WORKSPACE/<basename> in the
                       container (in addition to the project dir). Repeatable.
-  --nvim, --nvim-dev  Open Neovim on the project instead of Claude Code.
+  --nvim, --nvim-dev  Open Neovim on the project instead of the agent.
   --nvim-home         Open Neovim in the container home dir.
   --bash, --bash-dev  Open a bash shell in the container, in the project dir.
   --bash-home         Open a bash shell in the container home dir.
   --claude-help       Show Claude Code's own --help (from inside the container).
+  --cursor-help       Show cursor-agent's own --help (from inside the container).
   --compose-dir PATH  Where docker-compose.yaml lives (the installed stub sets
                       this automatically).
+EOF
+  if [[ $agent == cursor ]]; then
+    cat >&2 <<'EOF'
+
+Anything not listed above is forwarded to cursor-agent inside the container,
+e.g.: cursor -p "Review src/app.ts for bugs" --model gpt-5
+For cursor-agent's own --help, run: cursor --cursor-help.
+EOF
+  else
+    cat >&2 <<'EOF'
 
 Anything not listed above is forwarded to the Claude Code CLI inside the
 container. For Claude Code's own --help, run: claude --claude-help.
 EOF
+  fi
 }
 
 # Where this repo (with docker-compose.yaml) lives. install.sh bakes the path
@@ -58,6 +85,9 @@ args=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
+    # Hidden: set by the generated stubs to pick which CLI the container runs.
+    --as-cursor) agent=cursor ;;
+    --as-claude) agent=claude ;;
     --compose-dir) shift; [[ $# -gt 0 ]] || die "--compose-dir needs a path"; COMPOSE_DIR="$1" ;;
     --compose-dir=*) COMPOSE_DIR="${1#*=}" ;;
     --update) update=1 ;;
@@ -79,6 +109,7 @@ while [[ $# -gt 0 ]]; do
     # Page Claude Code's help with bat. bat reads a temp file (not a pipe) so the
     # pager's keyboard input stays on the terminal — piping breaks arrow keys.
     --claude-help) cmd=(claude bash -c 'claude --help >/tmp/claude-help.txt 2>&1; bat --paging=always -l txt /tmp/claude-help.txt') ;;
+    --cursor-help) cmd=(claude bash -c 'cursor-agent --help >/tmp/cursor-help.txt 2>&1; bat --paging=always -l txt /tmp/cursor-help.txt') ;;
     *) args+=("$1") ;;
   esac
   shift
@@ -188,4 +219,15 @@ fi
 
 # Hand the chosen slot to entrypoint.sh, which resolves it to $GH_TOKEN inside
 # the container. 'ro' is the default; missing 'pr'/'issue' tokens warn there.
-exec "${compose[@]}" run --build --rm -e CLAUDE_GH_SLOT="$slot" ${run_mounts[@]+"${run_mounts[@]}"} "${cmd[@]:-claude}" ${args[@]:-}
+
+# Same service, same entrypoint (it just execs its args) — only the command
+# differs. compose's default command is already `claude`, so name the CLI
+# explicitly only for cursor.
+if [[ ${#cmd[@]} -eq 0 ]]; then
+  case "$agent" in
+    cursor) cmd=(claude cursor-agent) ;;
+    *)      cmd=(claude) ;;
+  esac
+fi
+
+exec "${compose[@]}" run --build --rm -e CLAUDE_GH_SLOT="$slot" ${run_mounts[@]+"${run_mounts[@]}"} "${cmd[@]}" ${args[@]:-}
