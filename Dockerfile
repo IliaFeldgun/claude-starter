@@ -27,16 +27,6 @@ RUN curl -fsSL https://raw.githubusercontent.com/tj/n/master/bin/n -o /usr/local
 # Install Claude Code globally
 RUN npm install -g @anthropic-ai/claude-code
 
-# Install Cursor Agent CLI. Its installer is $HOME-relative, so point HOME at
-# /opt during the build — installing into /home/ubuntu would be shadowed by the
-# claude-data volume at runtime. Both upstream names land on PATH.
-RUN HOME=/opt/cursor-agent sh -c 'curl -fsS https://cursor.com/install | bash' \
-  && bin=$(find /opt/cursor-agent/.local/share/cursor-agent/versions -maxdepth 2 -name cursor-agent -type f | head -n1) \
-  && [ -n "$bin" ] \
-  && ln -sf "$bin" /usr/local/bin/cursor-agent \
-  && ln -sf "$bin" /usr/local/bin/agent \
-  && chmod -R a+rX /opt/cursor-agent
-
 # Install Helm
 RUN curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
 
