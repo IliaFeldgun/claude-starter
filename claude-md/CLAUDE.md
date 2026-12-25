@@ -42,7 +42,7 @@
 - Don't run kubectl or helm against clusters other than local k3d; hand the commands over with a literal `--context` on every line. Never switch contexts.
 - Every command names its target explicitly, on every line; a command without its target should not exist: `-C <dir>` (or the tool's equivalent) for git, pulumi, helm and helmfile when they work in a subdirectory, never `cd` just for them; `--stack` for pulumi, never `pulumi stack select`; `--context` for kubectl and helm, plus `--namespace` for namespaced objects; `--subscription` for az; `--profile` and `--region` for aws.
 - Never print Secret values: list key names only.
-- A script you handed over is never edited; each fix goes in a new file, since it may be running.
+- Scripts you hand over go in the repo's `.scratch/` or are committed on the user's local branch. Never edit one after handing it over; each fix goes in a new file.
 - Files and output for the user go in the repo's gitignored `.scratch/`, never `~` or `/tmp`; ask before using any other location. To clean up the user's data, suggest `mv`, not `rm`, unless they ask for `rm`.
 - The container's GitHub token can't push or comment. Commit locally and hand the user the `git push` or `gh` command.
 
