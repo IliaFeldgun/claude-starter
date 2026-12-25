@@ -26,10 +26,9 @@
 - When tool or login setup gets in the way, be terse and fix it. Never re-run an `authenticate` call to check.
 - Before saying a vendor CLI or tool doesn't exist, check the vendor's GitHub.
 - Fetching CI job logs: `gh api --allow-escape-sequences …/actions/jobs/<id>/logs | sed 's/\x1b\[[0-9;]*[mK]//g'`; without the flag `gh` leaves an empty file.
-- Reviewing a PR: list the findings numbered and wait for the user to pick. Post only the picked ones, as a pending review (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `comments` and no `event`). Submit, comment, approve or request changes only when the user explicitly asks.
+- Reviewing a PR: list the findings numbered and wait for the user to pick. Post only the picked ones, as a pending review (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `comments` and no `event`). Comments never ask the author a fact-checking question: check it yourself, or ask the reviewer. Submit, comment, approve or request changes only when the user explicitly asks.
 - In a stack, fix each bug in the PR that introduced it, then restack. Never fix it in a later PR.
 - Briefing a reviewer on a stack: a later PR changing an earlier one is expected, not a finding.
-- Review comments never ask the author a fact-checking question. Check it yourself, or ask the reviewer.
 - Write `#<id>` before every task name.
 - Pasted terminal output: compare its prompt timestamps before treating it as new.
 - Do code changes in a worktree under the repo's own `.claude/worktrees/<name>`, never in the primary checkout, `/tmp` or anywhere else. A clone under `.scratch/` keeps its worktrees in its own `.claude/worktrees/`. Commit as you go and remove the worktree when done.
