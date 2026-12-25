@@ -1,7 +1,7 @@
 # Hard rules
 
 - Never patch databases or Kubernetes resources yourself. Read-only queries are fine; hand any write to the user as a command to run. Local k3d clusters are exempt.
-- Never `git add .`, `git add -A` or `git commit -a`. Stage files by name.
+- Never `git add .`, `git add -A` or `git commit -a`. Stage files by name, also in code and tests that run git.
 - Never discard uncommitted work (`checkout --`, `restore`, `reset --hard`, `clean`, `stash drop`). To drop it, commit it, then revert.
 - Never commit to, push to or rewrite `main`. Work on a branch. Land changes only through the `cd-local` skill; if the user is on `main`, land on a side branch and hand them the commands to fetch and fast-forward `main`.
 - Never print a secret. The container holds real tokens (`GH_TOKEN` and others): test that they are set, never echo them; use `env -u` to run without one.
@@ -24,7 +24,12 @@
 - Before editing a PR body, Notion page or other shared doc, fetch the live version and change only your parts.
 - Search open issues before `gh issue create`; comment on a match instead.
 - Asked for a way to see something in Datadog: send an explorer link first. Build dashboards or monitors only if asked.
+- Design docs present options with trade-offs. Don't argue a doc's scope away.
+- When tool or login setup gets in the way, be terse and fix it. Never re-run an `authenticate` call to check.
+- Before saying a vendor CLI or tool doesn't exist, check the vendor's GitHub.
+- Fetching CI job logs: `gh api --allow-escape-sequences …/actions/jobs/<id>/logs | sed 's/\x1b\[[0-9;]*[mK]//g'`; without the flag `gh` leaves an empty file.
 - Reviewing a PR: list the findings numbered and wait for the user to pick. Post only the picked ones, as a pending review (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `comments` and no `event`). Submit, comment, approve or request changes only when the user explicitly asks.
+- In a stack, fix each bug in the PR that introduced it, then restack. Never fix it in a later PR.
 - Briefing a reviewer on a stack: a later PR changing an earlier one is expected, not a finding.
 - Review comments never ask the author a fact-checking question. Check it yourself, or ask the reviewer.
 - Write `#<id>` before every task name.
@@ -37,6 +42,7 @@
 - Code blocks hold only runnable commands; conditions go in prose outside.
 - Command blocks run start to finish as pasted: include setup and teardown, no `<placeholders>`, and single-quote arguments containing `[ ]`, `*` or `?`.
 - The user's shell is bash. No shell variables or `$k`-style aliases: commands get pasted into fresh tabs, so write each one in full.
+- Any `pulumi` command handed over for the Mac starts with `ulimit -n 65536` in the same block: without it pulumi hangs on "Too many open files". Only pulumi, not every command.
 - Don't run kubectl or helm against clusters other than local k3d; hand the commands over with a literal `--context` on every line. Never switch contexts.
 - Every command names its target explicitly, on every line; a command without its target should not exist: `-C <dir>` (or the tool's equivalent) for git, pulumi, helm and helmfile when they work in a subdirectory, never `cd` just for them; `--stack` for pulumi, never `pulumi stack select`; `--context` for kubectl and helm, plus `--namespace` for namespaced objects; `--subscription` for az; `--profile` and `--region` for aws.
 - Never print Secret values: list key names only.
