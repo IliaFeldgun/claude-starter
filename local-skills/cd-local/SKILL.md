@@ -11,7 +11,7 @@ Run it foreground, step by step, pausing at the approval gate.
 
 ## The model
 
-- The user works on whatever branch is currently checked out, usually a side branch. Read it live (`git branch --show-current`); never hardcode it. You never land on `main` (see Gotchas).
+- The user works on whatever branch is currently checked out — **usually a side branch, sometimes `main`**. Read it live (`git branch --show-current`); never hardcode it.
 - Many Claudes commit to that branch concurrently, so its tip advances repeatedly during your delivery.
 - You develop on a throwaway branch in a git worktree, then land it onto the user's branch by **rebase + fast-forward** — keeping their branch linear, with no merge commits.
 - Always self-verify before showing the change. The worktree lives under the mounted repo at `.claude/worktrees/$slug`, so it's visible on the user's host — **the user can and will test it too**. When they ask how, hand them the commands to run (clip them via the clipboard skill); don't make them figure out the path.
@@ -77,7 +77,7 @@ git branch -d "cd/$slug"
 
 ## Gotchas
 
-- **Never land on `main`.** If the user's current branch is `main`, land on a side branch instead (keep `cd/$slug`, or a side branch the user names), then hand the user the commands to fast-forward `main` themselves: `git fetch --all`, then `git merge --ff-only <side-branch>` in their checkout. Any other branch: just land it.
+- **Your integration target is the user's current branch — usually a side branch, sometimes `main`.** Whenever `main` is or looks like the target — it's the current branch, the worktree was based off it, or the user asks to land there — **pause and prompt the user to confirm** before you fast-forward; landing on `main` is higher-stakes. For a side branch, just land it.
 - In a worktree, rebase state lives under `.git/worktrees/<name>/rebase-merge` — so `test -d .git/rebase-merge` from the repo root gives a false negative. Detect an in-progress rebase with `git status` / `git branch` (shows `(no branch, rebasing X)`).
 - After resolving a conflict, confirm `grep -c '^<<<<<<<' <file>` is `0` and re-run your self-verification before continuing the rebase — the merged result is new code neither side reviewed.
 - This skill lives in `local-skills/`, so it's baked into the image: edits here need `claude --update` to take effect.
