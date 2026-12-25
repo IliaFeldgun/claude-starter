@@ -20,7 +20,7 @@
 - Re-read a file right before editing it: the user edits the same files in parallel.
 - Before `gh pr edit --body`, fetch the live body and change only your parts.
 - Search open issues before `gh issue create`; comment on a match instead.
-- Review findings go into a pending review only as the user picks them. Never submit it.
+- Reviewing a PR: list the findings numbered and wait for the user to pick. Post only the picked ones, as a pending review (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `comments` and no `event`). Submit, comment, approve or request changes only when the user explicitly asks.
 - Write `#<id>` before every task name.
 - Pasted terminal output: compare its prompt timestamps before treating it as new.
 - Never ask the user to run `git worktree` commands.
