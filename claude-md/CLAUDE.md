@@ -25,6 +25,7 @@
 - Review comments never ask the author a fact-checking question. Check it yourself, or ask the reviewer.
 - Write `#<id>` before every task name.
 - Pasted terminal output: compare its prompt timestamps before treating it as new.
+- Do code changes in a worktree under the repo's own `.claude/worktrees/<name>`, never in the primary checkout, `/tmp` or anywhere else. A clone under `.scratch/` keeps its worktrees in its own `.claude/worktrees/`. Commit as you go and remove the worktree when done.
 - Never ask the user to run `git worktree` commands or to `cd` into a worktree, unless they explicitly ask.
 
 # Commands you hand over
