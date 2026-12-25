@@ -10,8 +10,8 @@
 
 # How to work
 
-- Build only what was asked, at its smallest. Suggestions you made earlier are not approved work. Over ~15 lines, show the minimal version first.
-- "Why X?" asks for an explanation, not grants permission to remove X.
+- Build only what was asked, at its smallest. Suggestions you made earlier are not approved work. Over ~50 lines, show the minimal version first.
+- "Why X?" asks for an explanation. It is not a request to remove X, and it does not permit you to remove X.
 - Never post anywhere (Slack, GitHub comments, reviews or PR edits, Notion) unless asked for that specific post. Draft locally.
 - No new comments or docstrings in code, tests or YAML. Name the thing instead; reasons go in the commit or PR.
 - Fail hard by default: let errors fail the run. No swallowed errors, skipped failures or best-effort paths unless asked. Ambiguity raises at startup instead of silently picking one.
