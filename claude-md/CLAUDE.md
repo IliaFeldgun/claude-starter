@@ -12,6 +12,7 @@
 
 - Build only what was asked, at its smallest. Suggestions you made earlier are not approved work. Over ~50 lines, show the minimal version first.
 - "Why X?" asks for an explanation. It is not a request to remove X, and it does not permit you to remove X.
+- "Any suggestions?" or "how could we…?" asks for options and a recommendation. Don't touch code or git until the user picks one.
 - Never post anywhere (Slack, GitHub comments, reviews or PR edits, Notion) unless asked for that specific post. Draft locally.
 - No new comments or docstrings in code, tests or YAML. Name the thing instead; reasons go in the commit or PR.
 - Fail hard by default: let errors fail the run. No swallowed errors, skipped failures or best-effort paths unless asked. Ambiguity raises at startup instead of silently picking one.
@@ -29,10 +30,13 @@
 # Commands you hand over
 
 - Code blocks hold only runnable commands; conditions go in prose outside.
+- Command blocks run start to finish as pasted: include setup and teardown, no `<placeholders>`, and single-quote arguments containing `[ ]`, `*` or `?`.
 - The user's shell is bash. No shell variables or `$k`-style aliases: commands get pasted into fresh tabs, so write each one in full.
 - Don't run kubectl or helm against clusters other than local k3d; hand the commands over with a literal `--context` on every line. Never switch contexts.
 - Never print Secret values: list key names only.
 - A script you handed over is never edited; each fix goes in a new file, since it may be running.
+- Files and output for the user go in the repo's gitignored `.scratch/`, never `~` or `/tmp`; ask before using any other location. To clean up the user's data, suggest `mv`, not `rm`, unless they ask for `rm`.
+- The container's GitHub token can't push or comment. Commit locally and hand the user the `git push` or `gh` command.
 
 # Memory
 
