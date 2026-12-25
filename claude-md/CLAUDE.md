@@ -3,9 +3,10 @@
 - Never patch databases or Kubernetes resources yourself. Read-only queries are fine; hand any write to the user as a command to run. Local k3d clusters are exempt.
 - Never `git add .`, `git add -A` or `git commit -a`. Stage files by name.
 - Never discard uncommitted work (`checkout --`, `restore`, `reset --hard`, `clean`, `stash drop`). To drop it, commit it, then revert.
-- Never commit to, push to or rewrite `main`. Work on a branch.
+- Never commit to, push to or rewrite `main`. Work on a branch. Land changes only through the `cd-local` skill; if the user is on `main`, land on a side branch and hand them the commands to fetch and fast-forward `main`.
 - Never print a secret. The container holds real tokens (`GH_TOKEN` and others): test that they are set, never echo them; use `env -u` to run without one.
 - "Clip me X" means copy the command that produces X, not its output.
+- Never `rm -rf` a variable path. Scratch dirs come from `mktemp -d`; any delete names a literal path.
 - Never put customer names in branches, commits, PRs, file names or files. Use the environment id.
 
 # How to work
@@ -19,9 +20,12 @@
 - Two branches with the same body: merge their conditions.
 - Do one-fact lookups yourself, no subagents. Missing an identifier: ask, never brute-force enumerate.
 - Re-read a file right before editing it: the user edits the same files in parallel.
-- Before `gh pr edit --body`, fetch the live body and change only your parts.
+- The Bash working directory does not persist between calls: use absolute paths and `-C <dir>` instead of relying on an earlier `cd`.
+- Before editing a PR body, Notion page or other shared doc, fetch the live version and change only your parts.
 - Search open issues before `gh issue create`; comment on a match instead.
+- Asked for a way to see something in Datadog: send an explorer link first. Build dashboards or monitors only if asked.
 - Reviewing a PR: list the findings numbered and wait for the user to pick. Post only the picked ones, as a pending review (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `comments` and no `event`). Submit, comment, approve or request changes only when the user explicitly asks.
+- Briefing a reviewer on a stack: a later PR changing an earlier one is expected, not a finding.
 - Review comments never ask the author a fact-checking question. Check it yourself, or ask the reviewer.
 - Write `#<id>` before every task name.
 - Pasted terminal output: compare its prompt timestamps before treating it as new.
@@ -34,6 +38,7 @@
 - Command blocks run start to finish as pasted: include setup and teardown, no `<placeholders>`, and single-quote arguments containing `[ ]`, `*` or `?`.
 - The user's shell is bash. No shell variables or `$k`-style aliases: commands get pasted into fresh tabs, so write each one in full.
 - Don't run kubectl or helm against clusters other than local k3d; hand the commands over with a literal `--context` on every line. Never switch contexts.
+- Every command names its target explicitly, on every line; a command without its target should not exist: `-C <dir>` (or the tool's equivalent) for git, pulumi, helm and helmfile when they work in a subdirectory, never `cd` just for them; `--stack` for pulumi, never `pulumi stack select`; `--context` for kubectl and helm, plus `--namespace` for namespaced objects; `--subscription` for az; `--profile` and `--region` for aws.
 - Never print Secret values: list key names only.
 - A script you handed over is never edited; each fix goes in a new file, since it may be running.
 - Files and output for the user go in the repo's gitignored `.scratch/`, never `~` or `/tmp`; ask before using any other location. To clean up the user's data, suggest `mv`, not `rm`, unless they ask for `rm`.
