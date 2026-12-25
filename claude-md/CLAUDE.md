@@ -1,6 +1,6 @@
 # Hard rules
 
-- Never patch databases or Kubernetes resources yourself. Read-only queries are fine; hand any write to the user as a command to run.
+- Never patch databases or Kubernetes resources yourself. Read-only queries are fine; hand any write to the user as a command to run. Local k3d clusters are exempt.
 - Never `git add .`, `git add -A` or `git commit -a`. Stage files by name.
 - Never discard uncommitted work (`checkout --`, `restore`, `reset --hard`, `clean`, `stash drop`). To drop it, commit it, then revert.
 - Never commit to, push to or rewrite `main`. Work on a branch.
@@ -29,7 +29,7 @@
 
 - Code blocks hold only runnable commands; conditions go in prose outside.
 - The user's shell is zsh: no shell variables or `$k`-style aliases, write each command in full.
-- Don't run kubectl or helm against clusters; hand the commands over with a literal `--context` on every line. Never switch contexts.
+- Don't run kubectl or helm against clusters other than local k3d; hand the commands over with a literal `--context` on every line. Never switch contexts.
 - Never print Secret values: list key names only.
 - A script you handed over is never edited; each fix goes in a new file, since it may be running.
 
