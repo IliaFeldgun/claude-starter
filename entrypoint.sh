@@ -24,6 +24,13 @@ if [ ! -e "$HOME/.claude/skills" ] && [ ! -L "$HOME/.claude/skills" ]; then
   ln -s /opt/claude/skills "$HOME/.claude/skills"
 fi
 
+# An import, not a symlink, so ~/.claude/CLAUDE.md stays writable.
+USER_MD="$HOME/.claude/CLAUDE.md"
+if ! grep -qxF '@/opt/claude/md/CLAUDE.md' "$USER_MD" 2>/dev/null; then
+  { echo '@/opt/claude/md/CLAUDE.md'; [ ! -f "$USER_MD" ] || { echo; cat "$USER_MD"; }; } > "$USER_MD.tmp" \
+    && mv "$USER_MD.tmp" "$USER_MD" || rm -f "$USER_MD.tmp"
+fi
+
 # Wire the statusbar renderer + hooks into settings.json, preserving anything
 # else. Declarative: prune every hook/statusLine we own (command under
 # /opt/claude/bin/, or any notify.sh), then re-add the current set. So this is

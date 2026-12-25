@@ -59,6 +59,7 @@ If you have a host Neovim config at `~/.config/nvim`, it's mounted read-only int
 
 - **The mounted project dir** (`/WORKSPACE/<name>`, see above) is bind-mounted from the directory you ran `claude` in — edits are instantly visible on both sides, and git operations go through your host working tree.
 - **The container home dir** (`/home/ubuntu`, including `~/.claude`, `~/.config`, `~/.ssh`, `~/.aws`, gh login, kube contexts, MCP auth) lives on a separate Docker volume. It persists across restarts but is **not** your host home — credentials don't cross over in either direction.
+- **`~/.claude/CLAUDE.md`** (personal instructions, loaded in every project) starts with `@/opt/claude/md/CLAUDE.md`, which imports the hard rules in `claude-md/CLAUDE.md` (the `claude-md/` folder is mounted read-write from this repo). Edit that file and the next `claude` run picks it up, no rebuild; anything you add below the import line in `~/.claude/CLAUDE.md` stays yours.
 
 ## Skills
 
