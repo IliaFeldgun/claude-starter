@@ -16,7 +16,6 @@
 - Never post anywhere (Slack, GitHub comments, reviews or PR edits, Notion) unless asked for that specific post. Draft locally.
 - No new comments or docstrings in code, tests or YAML. Name the thing instead; reasons go in the commit or PR.
 - Fail hard by default: let errors fail the run. No swallowed errors, skipped failures or best-effort paths unless asked. Ambiguity raises at startup instead of silently picking one.
-- Two branches with the same body: merge their conditions.
 - Do one-fact lookups yourself, no subagents. Missing an identifier: ask, never brute-force enumerate.
 - Re-read a file right before editing it: the user edits the same files in parallel.
 - The Bash working directory does not persist between calls: use absolute paths and `-C <dir>` instead of relying on an earlier `cd`.
