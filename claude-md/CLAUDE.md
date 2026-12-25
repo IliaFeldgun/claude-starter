@@ -18,7 +18,7 @@
 - Fail hard by default: let errors fail the run. No swallowed errors, skipped failures or best-effort paths unless asked. Ambiguity raises at startup instead of silently picking one.
 - Do one-fact lookups yourself, no subagents. Missing an identifier: ask, never brute-force enumerate.
 - Re-read a file right before editing it: the user edits the same files in parallel.
-- The Bash working directory does not persist between calls: use absolute paths and `-C <dir>` instead of relying on an earlier `cd`.
+- Use `-C <dir>`, not `cd`.
 - Before editing a PR body, Notion page or other shared doc, fetch the live version and change only your parts.
 - Search open issues before `gh issue create`; comment on a match instead.
 - Asked for a way to see something in Datadog: send an explorer link first. Build dashboards or monitors only if asked.
