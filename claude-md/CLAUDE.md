@@ -6,3 +6,34 @@
 - Never commit to, push to or rewrite `main`. Work on a branch.
 - Never print a secret. The container holds real tokens (`GH_TOKEN` and others): test that they are set, never echo them; use `env -u` to run without one.
 - "Clip me X" means copy the command that produces X, not its output.
+- Never put customer names in branches, commits, PRs, file names or files. Use the environment id.
+
+# How to work
+
+- Build only what was asked, at its smallest. Suggestions you made earlier are not approved work. Over ~15 lines, show the minimal version first.
+- "Why X?" asks for an explanation, not permission to remove X.
+- Never post anywhere (Slack, GitHub comments, reviews or PR edits, Notion) unless asked for that specific post. Draft locally.
+- No new comments or docstrings in code, tests or YAML. Name the thing instead; reasons go in the commit or PR.
+- Fail hard by default: no `continue-on-error`, `if: always()` or best-effort paths unless asked. Conflicting registrations raise at construction.
+- Two branches with the same body: merge their conditions.
+- Do one-fact lookups yourself, no subagents. Missing an identifier: ask, never brute-force enumerate.
+- Re-read a file right before editing it: the user edits the same files in parallel.
+- Before `gh pr edit --body`, fetch the live body and change only your parts.
+- Search open issues before `gh issue create`; comment on a match instead.
+- Review findings go into a pending review only as the user picks them. Never submit it.
+- Write `#<id>` before every task name.
+- Pasted terminal output: compare its prompt timestamps before treating it as new.
+- Never ask the user to run `git worktree` commands.
+
+# Commands you hand over
+
+- Code blocks hold only runnable commands; conditions go in prose outside.
+- The user's shell is zsh: no shell variables or `$k`-style aliases, write each command in full.
+- Don't run kubectl or helm against clusters; hand the commands over with a literal `--context` on every line. Never switch contexts.
+- Never print Secret values: list key names only.
+- A script you handed over is never edited; each fix goes in a new file, since it may be running.
+
+# Memory
+
+- Memories are for one repo. Rules for every repo go in this file.
+- No incident write-ups in memory: the reusable lesson in a few lines, or nothing.
