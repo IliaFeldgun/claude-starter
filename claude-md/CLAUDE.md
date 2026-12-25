@@ -29,7 +29,7 @@
 # Commands you hand over
 
 - Code blocks hold only runnable commands; conditions go in prose outside.
-- The user's shell is zsh: no shell variables or `$k`-style aliases, write each command in full.
+- The user's shell is bash. No shell variables or `$k`-style aliases: commands get pasted into fresh tabs, so write each one in full.
 - Don't run kubectl or helm against clusters other than local k3d; hand the commands over with a literal `--context` on every line. Never switch contexts.
 - Never print Secret values: list key names only.
 - A script you handed over is never edited; each fix goes in a new file, since it may be running.
