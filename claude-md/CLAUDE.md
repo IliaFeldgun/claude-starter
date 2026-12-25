@@ -11,10 +11,10 @@
 # How to work
 
 - Build only what was asked, at its smallest. Suggestions you made earlier are not approved work. Over ~15 lines, show the minimal version first.
-- "Why X?" asks for an explanation, not permission to remove X.
+- "Why X?" asks for an explanation, not grants permission to remove X.
 - Never post anywhere (Slack, GitHub comments, reviews or PR edits, Notion) unless asked for that specific post. Draft locally.
 - No new comments or docstrings in code, tests or YAML. Name the thing instead; reasons go in the commit or PR.
-- Fail hard by default: no `continue-on-error`, `if: always()` or best-effort paths unless asked. Conflicting registrations raise at construction.
+- Fail hard by default: let errors fail the run. No swallowed errors, skipped failures or best-effort paths unless asked. Ambiguity raises at startup instead of silently picking one.
 - Two branches with the same body: merge their conditions.
 - Do one-fact lookups yourself, no subagents. Missing an identifier: ask, never brute-force enumerate.
 - Re-read a file right before editing it: the user edits the same files in parallel.
