@@ -59,6 +59,7 @@ jq '
       {hooks: [{type: "command", command: "/opt/claude/bin/statusbar-clear.sh"}]},
       {hooks: [{type: "command", command: "/opt/claude/bin/statusbar-pr.sh"}]}
     ]
+  | .cleanupPeriodDays //= 1000000
   | (if (.statusLine.command | mine) or (.statusLine == null)
      then .statusLine = {type: "command", command: "/opt/claude/bin/statusbar.sh"}
      else . end)
