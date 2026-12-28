@@ -67,7 +67,7 @@ If you have a host Neovim config at `~/.config/nvim`, it's mounted read-only int
 Three ways skills get in:
 
 - **Upstream** — declared in `skills.in.yaml`, pinned in `skills.yaml`, baked into the image at build time (`make skills && make freeze`, then `claude --update`).
-- **Local** — anything under `local-skills/<name>/SKILL.md` is baked in (e.g. `uv`, `bat`, `clipboard`, `gh-readonly-token`).
+- **Local** — anything under `local-skills/<name>/SKILL.md` is baked in (e.g. `uv`, `bat`, `clipboard`, `gh-readonly-token`, `sign-commits`).
 - **Project-local** — `.claude/skills/<name>/SKILL.md`, picked up only when this repo is the mounted project dir.
 
 ## Plugins

@@ -44,7 +44,7 @@
 - Never print Secret values: list key names only.
 - Scripts you hand over go in the repo's `.scratch/` or are committed on the user's local branch. Never edit one after handing it over; each fix goes in a new file.
 - Files and output for the user go in the repo's gitignored `.scratch/`, never `~` or `/tmp`; ask before using any other location. To clean up the user's data, suggest `mv`, not `rm`, unless they ask for `rm`.
-- The container's GitHub token can't push or comment. Commit locally and hand the user the `git push` or `gh` command.
+- The container's GitHub token can't push. Commit locally, unsigned; when a branch is ready to push, use the `sign-commits` skill to hand the user the sign and push commands.
 
 # Memory
 
