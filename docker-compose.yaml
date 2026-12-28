@@ -8,9 +8,11 @@ services:
       - TERM=xterm-256color
     volumes:
       - claude-data:/home/ubuntu
+      - claude-config:/home/ubuntu/.claude
       - ./claude-md:/opt/claude/md
       - ${CLAUDE_WORKSPACE:-.}:${CLAUDE_MOUNT:-/repo}
     command: claude
 
 volumes:
   claude-data:
+  claude-config:

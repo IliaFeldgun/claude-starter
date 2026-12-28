@@ -137,6 +137,26 @@ if [[ $update -eq 1 ]]; then
   "${compose[@]}" build --pull --no-cache claude
 fi
 
+# The old ~/.claude stays in claude-data, shadowed by the mount, as a backup.
+seed_claude_config() {
+  local new=${COMPOSE_PROJECT_NAME}_claude-config old=${COMPOSE_PROJECT_NAME}_claude-data
+  docker volume inspect "$new" >/dev/null 2>&1 && return 0
+  docker volume inspect "$old" >/dev/null 2>&1 || return 0
+  if [[ -n "$(docker ps -q --filter label=com.docker.compose.project="$COMPOSE_PROJECT_NAME")" ]]; then
+    die "~/.claude moves to its own volume on this run; exit every running claude first (they still write the old copy)"
+  fi
+  echo "claude: moving ~/.claude into its own volume ($new), one time..." >&2
+  docker volume create \
+    --label com.docker.compose.project="$COMPOSE_PROJECT_NAME" \
+    --label com.docker.compose.volume=claude-config "$new" >/dev/null
+  if ! docker run --rm --user 0 -v "$old:/from:ro" -v "$new:/to" --entrypoint bash ubuntu:24.04 -c \
+      '[ ! -d /from/.claude ] || cp -a /from/.claude/. /to/; chown 1000:1000 /to'; then
+    docker volume rm "$new" >/dev/null 2>&1
+    die "seeding $new from $old failed; nothing changed"
+  fi
+}
+seed_claude_config
+
 # Store a GitHub token in the persistent claude-data volume (one file per slot,
 # written by entrypoint.sh). The value travels on stdin only — never in argv/env,
 # never to the host disk or settings.json.
