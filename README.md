@@ -25,7 +25,7 @@ cd ~/some/project
 claude                       # start Claude Code against this dir
 ```
 
-Any extra args pass through to `claude` inside the container.
+Any extra args pass through to `claude` inside the container, unchanged; everything after `--` does too, even if it looks like a wrapper flag. Piped use (`claude -p`) prints only Claude's output on stdout. Run from `/`, no project is mounted.
 
 ### Flags
 

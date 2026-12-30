@@ -125,6 +125,8 @@ RUN mkdir -p /opt/claude/skills /opt/claude/bin /home/ubuntu/.claude \
 COPY statusbar/ /opt/claude/bin/
 RUN chmod +x /opt/claude/bin/statusbar.sh /opt/claude/bin/statusbar-skill.sh /opt/claude/bin/statusbar-mcp.sh /opt/claude/bin/statusbar-clear.sh /opt/claude/bin/statusbar-pr.sh /opt/claude/bin/notify.sh
 
+RUN apt-get update && apt-get install -y iproute2 && rm -rf /var/lib/apt/lists/*
+
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

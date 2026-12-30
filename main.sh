@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 COMPOSE_PROJECT_NAME=claude
-export CLAUDE_WORKSPACE="$PWD"
 # Mount (and chdir to) a path named after the launch directory, so cwd and the
 # statusbar reflect the project instead of a fixed mount point.
 export CLAUDE_MOUNT="/WORKSPACE/$(basename "$PWD")"
+[[ "$PWD" != / ]] || CLAUDE_MOUNT=/WORKSPACE
 # The container's home dir (the claude-data volume mount point).
 CONTAINER_HOME=/home/ubuntu
 
@@ -79,6 +79,7 @@ while [[ $# -gt 0 ]]; do
     # Page Claude Code's help with bat. bat reads a temp file (not a pipe) so the
     # pager's keyboard input stays on the terminal — piping breaks arrow keys.
     --claude-help) cmd=(claude bash -c 'claude --help >/tmp/claude-help.txt 2>&1; bat --paging=always -l txt /tmp/claude-help.txt') ;;
+    --) args+=("$@"); break ;;
     *) args+=("$1") ;;
   esac
   shift
@@ -121,6 +122,7 @@ fi
 # `run -v` flags rather than a compose file so the count is unbounded. Resolve to
 # absolute paths so the basename and the bind source are unambiguous.
 run_mounts=()
+[[ "$PWD" == / ]] || run_mounts+=(-v "$PWD:$CLAUDE_MOUNT")
 mount_dsts=("$CLAUDE_MOUNT")
 for src in ${also_mounts[@]+"${also_mounts[@]}"}; do
   case "$src" in /*) ;; *) src="$PWD/$src" ;; esac
@@ -208,4 +210,23 @@ fi
 
 # Hand the chosen slot to entrypoint.sh, which resolves it to $GH_TOKEN inside
 # the container. 'ro' is the default; missing 'pr'/'issue' tokens warn there.
-exec "${compose[@]}" run --build --rm -e CLAUDE_GH_SLOT="$slot" ${run_mounts[@]+"${run_mounts[@]}"} "${cmd[@]:-claude}" ${args[@]:-}
+[[ ${#cmd[@]} -gt 0 ]] || cmd=(claude claude)
+run_flags=(--build)
+if [[ ! -t 0 || ! -t 1 ]]; then
+  "${compose[@]}" build claude </dev/null >&2
+  run_flags=(-T)
+fi
+container_name="$COMPOSE_PROJECT_NAME-claude-run-$$-$RANDOM"
+stop_client_and_container() {
+  trap '' HUP INT TERM
+  local client_pid
+  client_pid=$(jobs -pr)
+  [[ -z "$client_pid" ]] || kill -HUP "$client_pid"
+  [[ -z "$(docker ps -q --filter "name=^/?$container_name\$")" ]] || docker stop "$container_name" >/dev/null
+}
+trap stop_client_and_container EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+"${compose[@]}" run "${run_flags[@]}" --rm --name "$container_name" -e CLAUDE_GH_SLOT="$slot" ${run_mounts[@]+"${run_mounts[@]}"} "${cmd[@]}" ${args[@]+"${args[@]}"} <&0 &
+wait $!

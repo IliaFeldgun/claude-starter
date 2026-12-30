@@ -38,11 +38,9 @@ From `docker-compose.yaml`:
 
 ```yaml
 working_dir: ${CLAUDE_MOUNT:-/repo}
-volumes:
-  - ${CLAUDE_WORKSPACE:-.}:${CLAUDE_MOUNT:-/repo}
 ```
 
-The `claude` wrapper (`main.sh`) sets `CLAUDE_WORKSPACE="$PWD"` and `CLAUDE_MOUNT="/$(basename "$PWD")"` before invoking compose. So whatever directory the user ran `claude` from on their Mac is bind-mounted at a path named after it — and that path is the container's working dir. Right now, since the user launched from this repo, it's mounted at `/claude-starter` and that's the cwd. (There is no fixed mount point — the path is always derived from the launch dir's basename.)
+The `claude` wrapper (`main.sh`) sets `CLAUDE_MOUNT="/WORKSPACE/$(basename "$PWD")"` and passes `-v "$PWD:$CLAUDE_MOUNT"` to `docker compose run` (no project mount when run from `/`). So whatever directory the user ran `claude` from on their Mac is bind-mounted at a path named after it — and that path is the container's working dir. Right now, since the user launched from this repo, it's mounted at `/claude-starter` and that's the cwd. (There is no fixed mount point — the path is always derived from the launch dir's basename.)
 
 **Implications when editing:**
 - Files you write under the mounted project dir are instantly visible on the user's host — no copy step, no patch handoff.
